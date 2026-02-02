@@ -1,8 +1,11 @@
 FROM dunglas/frankenphp:1-php8.5
 
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
+RUN install-php-extensions \
+        pdo_pgsql \
+        pgsql \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        unzip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
