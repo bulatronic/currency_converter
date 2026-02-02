@@ -1,5 +1,11 @@
 # Конвертер валют (Currency Converter)
 
+[![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?style=flat&logo=php)](https://www.php.net/)
+[![Symfony](https://img.shields.io/badge/Symfony-7.4-000000?style=flat&logo=symfony)](https://symfony.com/)
+[![FrankenPHP](https://img.shields.io/badge/FrankenPHP-1-2496ED?style=flat)](https://frankenphp.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?style=flat&logo=postgresql)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat&logo=docker)](https://www.docker.com/)
+
 Symfony-приложение для конвертации валют на основе котировок ECB (Европейский центральный банк).
 
 ---
@@ -30,12 +36,54 @@ Symfony-приложение для конвертации валют на ос�
 
 ## Инструкция по запуску
 
-*Инструкция будет добавлена после завершения сборки.*
+### Сборка и запуск контейнеров
+
+```bash
+docker compose up --build -d
+```
+
+Приложение будет доступно по адресу [http://localhost:8000](http://localhost:8000). Контейнер с приложением (FrankenPHP) и контейнер с БД (PostgreSQL) запустятся в фоне.
+
+### Запуск миграций
+
+При первом запуске нужно применить миграции. Зайдите в контейнер приложения и выполните:
+
+```bash
+docker compose exec frankenphp bash
+php bin/console doctrine:migrations:migrate
+```
+
+### Импорт котировок
+
+Команда импорта загружает котировки валют ECB в БД. Выполняется внутри контейнера:
+
+```bash
+docker compose exec frankenphp bash
+php bin/console app:import-rates
+```
+
+**Опции команды:**
+
+| Опция | Описание |
+|-------|----------|
+| `--date=YYYY-MM-DD` | Импорт за указанную дату (исторические данные) |
+| `--dry-run` | Только загрузка и парсинг, без записи в БД |
+
+Примеры:
+
+```bash
+# Импорт актуальных котировок (на дату публикации ECB)
+php bin/console app:import-rates
+
+# Импорт за конкретную дату
+php bin/console app:import-rates --date=2026-02-02
+
+# Проверка без записи в БД
+php bin/console app:import-rates --dry-run
+```
 
 ---
 
 ## Стек
 
-- **PHP** + **Symfony**
-- Контейнеризация: **Docker** / **Docker Compose**
-- Веб-сервер: **Caddy** (по конфигурации в проекте)
+PHP 8.5 · Symfony 7.4 · FrankenPHP (Caddy) · PostgreSQL 18 · Docker / Docker Compose
