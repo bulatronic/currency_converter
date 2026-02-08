@@ -19,5 +19,31 @@ services:
     App\:
         resource: '../src/'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    # Domain Services (без зависимостей, чистая бизнес-логика)
+    App\Domain\Currency\Service\CrossRateResolver: ~
+
+    # Repository Interface → Infrastructure Implementation
+    App\Domain\Currency\Repository\ExchangeRateRepositoryInterface:
+        alias: App\Infrastructure\Doctrine\Repository\DoctrineExchangeRateRepository
+
+    # Infrastructure Services
+    App\Domain\Currency\Service\ExchangeRatesFetcherInterface:
+        alias: App\Infrastructure\Ecb\EcbRatesFetcher
+
+    App\Infrastructure\Ecb\EcbRatesFetcher: ~
+
+    App\Infrastructure\Doctrine\Repository\DoctrineExchangeRateRepository: ~
+
+    # Application Handlers (Use Cases)
+    App\Application\Conversion\ConvertCurrency\ConvertCurrencyHandler: ~
+    App\Application\ExchangeRate\ListRates\ListRatesHandler: ~
+    App\Application\ExchangeRate\UpdateRate\UpdateRateHandler: ~
+    App\Application\ExchangeRate\DeleteRate\DeleteRateHandler: ~
+    App\Application\ExchangeRate\ImportRates\ImportRatesHandler: ~
+
+    # Controllers
+    App\UserInterface\Http\Controller\ConversionController: ~
+    App\UserInterface\Http\Controller\RateController: ~
+
+    # Console Commands
+    App\UserInterface\Console\ImportRatesCommand: ~

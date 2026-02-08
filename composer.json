@@ -15,12 +15,16 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.6",
         "nelmio/api-doc-bundle": "^5.9",
+        "phpdocumentor/reflection-docblock": "^5.6",
+        "phpstan/phpdoc-parser": "^2.3",
         "symfony/asset": "7.4.*",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "7.4.*",
         "symfony/http-client": "7.4.*",
+        "symfony/property-access": "7.4.*",
+        "symfony/property-info": "7.4.*",
         "symfony/runtime": "7.4.*",
         "symfony/serializer": "7.4.*",
         "symfony/twig-bundle": "7.4.*",
@@ -30,7 +34,11 @@
         "twig/twig": "^2.12|^3.0"
     },
     "require-dev": {
+        "deptrac/deptrac": "^4.6",
         "friendsofphp/php-cs-fixer": "^3.93",
+        "phpunit/phpunit": "^12.5",
+        "symfony/browser-kit": "7.4.*",
+        "symfony/css-selector": "7.4.*",
         "symfony/maker-bundle": "^1.65"
     },
     "config": {
@@ -72,7 +80,11 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
-        ]
+        ],
+        "test": "php bin/phpunit",
+        "test:unit": "php bin/phpunit --testsuite=Unit",
+        "test:integration": "php bin/phpunit --testsuite=Integration",
+        "test:e2e": "php bin/phpunit --testsuite=E2E"
     },
     "conflict": {
         "symfony/symfony": "*"

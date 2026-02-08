@@ -1,0 +1,64 @@
+deptrac:
+  paths:
+    - ./src
+  
+  exclude_files:
+    - '#.*test.*#'
+  
+  layers:
+    # Domain Layer - чистая бизнес-логика, не зависит ни от чего
+    - name: Domain
+      collectors:
+        - type: directory
+          value: src/Domain/.*
+
+    # Application Layer - use cases, зависит только от Domain
+    - name: Application
+      collectors:
+        - type: directory
+          value: src/Application/.*
+
+    # Infrastructure Layer - внешние зависимости (БД, HTTP, файловая система)
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: src/Infrastructure/.*
+
+    # UserInterface Layer - точки входа (HTTP, CLI)
+    - name: UserInterface
+      collectors:
+        - type: directory
+          value: src/UserInterface/.*
+
+  ruleset:
+    # Domain Layer - НЕ ДОЛЖЕН зависеть ни от чего, только от внешних библиотек
+    # (на практике Domain может использовать стандартные PHP классы и SPL)
+    Domain: []
+
+    # Application Layer - может зависеть ТОЛЬКО от Domain
+    Application:
+      - Domain
+
+    # Infrastructure Layer - может зависеть от Domain и Application
+    # (реализует интерфейсы из Domain, использует use cases из Application)
+    Infrastructure:
+      - Domain
+      - Application
+
+    # UserInterface Layer - может зависеть от Application и Domain
+    # (вызывает Handlers из Application, использует VO из Domain)
+    UserInterface:
+      - Application
+      - Domain
+
+  formatters:
+    graphviz:
+      groups:
+        Domain:
+          - Domain
+        Application:
+          - Application
+        Infrastructure:
+          - Infrastructure
+        UserInterface:
+          - UserInterface
