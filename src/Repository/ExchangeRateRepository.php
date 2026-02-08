@@ -44,4 +44,27 @@ class ExchangeRateRepository extends ServiceEntityRepository
 
         return $index;
     }
+
+    /**
+     * Список котировок с опциональной фильтрацией по дате и валюте.
+     *
+     * @return ExchangeRate[]
+     */
+    public function findByFilters(?\DateTimeInterface $date = null, ?string $currency = null): array
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->orderBy('e.date', 'DESC')
+            ->addOrderBy('e.currency', 'ASC');
+
+        if (null !== $date) {
+            $qb->andWhere('e.date = :date')
+                ->setParameter('date', $date->format('Y-m-d'));
+        }
+        if (null !== $currency && '' !== $currency) {
+            $qb->andWhere('e.currency = :currency')
+                ->setParameter('currency', $currency);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

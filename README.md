@@ -44,22 +44,30 @@ docker compose up --build -d
 
 Приложение будет доступно по адресу [http://localhost:8000](http://localhost:8000). Контейнер с приложением (FrankenPHP) и контейнер с БД (PostgreSQL) запустятся в фоне.
 
-### Запуск миграций
+### Команды из контейнера
 
-При первом запуске нужно применить миграции. Зайдите в контейнер приложения и выполните:
+Миграции, импорт и прочие консольные команды нужно выполнять **внутри контейнера**. Сначала зайдите в контейнер:
 
 ```bash
 docker compose exec frankenphp bash
-php bin/console doctrine:migrations:migrate
+```
+
+Дальше все команды ниже выполняйте уже из этой оболочки (префикс `docker compose exec frankenphp` не нужен).
+
+### Запуск миграций
+
+При первом запуске примените миграции (из контейнера):
+
+```bash
+bin/console doctrine:migrations:migrate
 ```
 
 ### Импорт котировок
 
-Команда импорта загружает котировки валют ECB в БД. Выполняется внутри контейнера:
+Команда импорта загружает котировки валют ECB в БД (выполнять из контейнера):
 
 ```bash
-docker compose exec frankenphp bash
-php bin/console app:import-rates
+bin/console app:import-rates
 ```
 
 **Опции команды:**
@@ -69,18 +77,42 @@ php bin/console app:import-rates
 | `--date=YYYY-MM-DD` | Импорт за указанную дату (исторические данные) |
 | `--dry-run` | Только загрузка и парсинг, без записи в БД |
 
-Примеры:
+Примеры (все — из контейнера):
 
 ```bash
 # Импорт актуальных котировок (на дату публикации ECB)
-php bin/console app:import-rates
+bin/console app:import-rates
 
 # Импорт за конкретную дату
-php bin/console app:import-rates --date=2026-02-02
+bin/console app:import-rates --date=2026-02-02
 
 # Проверка без записи в БД
-php bin/console app:import-rates --dry-run
+bin/console app:import-rates --dry-run
 ```
+
+---
+
+## API и документация
+
+### Контроллеры
+
+| Контроллер | Маршруты | Назначение |
+|------------|----------|------------|
+| **RateController** (`/api/rates`) | GET, GET /{id}, PUT /{id}, DELETE /{id} | CRUD котировок: список с фильтрами `?date=` и `?currency=`, одна запись по id, обновление курса, удаление |
+| **ConversionController** (`/api/convert`) | POST | Конвертация валют: тело запроса `from`, `to`, `amount`, опционально `date`; ответ с `result` и `rate` (кросс-курс через EUR) |
+
+Перед использованием API выполните импорт котировок (`bin/console app:import-rates` из контейнера).
+
+### Документация OpenAPI (Nelmio ApiDoc)
+
+В проекте используется **[Nelmio ApiDoc Bundle](https://github.com/nelmio/NelmioApiDocBundle)** для автоматической генерации документации API в формате OpenAPI (Swagger).
+
+- **Swagger UI** — интерактивная документация с возможностью вызывать эндпоинты:  
+  [http://localhost:8000/api/doc](http://localhost:8000/api/doc)
+- **OpenAPI JSON** — спецификация для генераторов клиентов и инструментов:  
+  [http://localhost:8000/api/doc.json](http://localhost:8000/api/doc.json)
+
+Описание эндпоинтов (параметры, тела запросов, ответы, коды ошибок) задаётся атрибутами OpenAPI в контроллерах (`OpenApi\Attributes`), поэтому документация всегда соответствует коду.
 
 ---
 

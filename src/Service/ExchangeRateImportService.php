@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final class ExchangeRateImportService
 {
-    private const BATCH_SIZE = 50;
+    private const int BATCH_SIZE = 50;
 
     public function __construct(
         private readonly EcbRatesFetcher $ecbRatesFetcher,
@@ -65,7 +65,7 @@ final class ExchangeRateImportService
                     $this->em->persist($entity);
                     ++$result['updated'];
                 } else {
-                    $newEntity = (new ExchangeRate())
+                    $newEntity = new ExchangeRate()
                         ->setCurrency($item->currency)
                         ->setRate($item->rate)
                         ->setDate($dateMutable)
@@ -83,9 +83,23 @@ final class ExchangeRateImportService
                     $batch = 0;
                 }
             }
-            if ($batch > 0) {
-                $this->em->flush();
+            $eurExists = isset($existingIndex['EUR']);
+            foreach ($items as $item) {
+                if ('EUR' === $item->currency) {
+                    $eurExists = true;
+                    break;
+                }
             }
+            if (!$eurExists) {
+                $eur = new ExchangeRate()
+                    ->setCurrency('EUR')
+                    ->setRate('1.0')
+                    ->setDate($dateMutable)
+                    ->setUpdatedAt($now);
+                $this->em->persist($eur);
+                ++$result['added'];
+            }
+            $this->em->flush();
             $this->em->commit();
         } catch (\Throwable $e) {
             $this->em->rollback();

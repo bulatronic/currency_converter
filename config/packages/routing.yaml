@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 framework:
     router:
         default_uri: '%env(DEFAULT_URI)%'
